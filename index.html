@@ -174,8 +174,8 @@ button.close{border:1px solid #b98c53;border-radius:8px;background:#6a4829;color
 (function(){
  const stage=document.getElementById('stage');
  const img=stage.querySelector('img').src;
- const today=new Date();
- const preview=new URLSearchParams(location.search).get('test')==='1';
+ 
+ const preview=false;
  const openedKey='johnny-garage-opened-2026-v9';
  const params=new URLSearchParams(location.search);
  if(params.get('reset')==='1'){try{localStorage.removeItem(openedKey)}catch(e){};params.delete('reset');const clean=location.pathname+(params.toString()?'?'+params.toString():'');try{history.replaceState({},'',clean)}catch(e){} }
@@ -208,10 +208,22 @@ button.close{border:1px solid #b98c53;border-radius:8px;background:#6a4829;color
  function refresh(){getOpened().forEach(n=>{const b=stage.querySelector('[data-door="'+n+'"]');if(b){b.classList.add('opened');b.dataset.number=n}})}
  function sparks(){const host=document.getElementById('magicParticles');host.replaceChildren();for(let i=0;i<72;i++){const p=document.createElement('i');p.style.setProperty('--x',(12+Math.random()*76)+'%');p.style.setProperty('--y',(35+Math.random()*55)+'%');p.style.setProperty('--s',(3+Math.random()*6)+'px');p.style.setProperty('--d',(1.6+Math.random()*2.3)+'s');p.style.setProperty('--delay',(Math.random()*.9)+'s');p.style.setProperty('--dx',(-75+Math.random()*150)+'px');host.appendChild(p)}}
  const contents={1:{title:'Willkommen in deiner Christmas Garage!',text:'Hier beginnt dein kleines Weihnachtsabenteuer. Deine erste Überraschung wartet schon – die weiteren Türchen halten noch viele besondere Momente bereit.'}};
- function showSurprise(n){const item=contents[n]||{title:'Deine Überraschung – Türchen '+n,text:'Hier wartet deine Überraschung für den '+n+'. Dezember 2026. Den Inhalt richten wir später gemeinsam ein.'};title.textContent=item.title;text.textContent=item.text;}
+ const mediaFiles={"1": "01.MP4", "2": "02.HEIC", "3": "03.HEIC", "4": "04.HEIC", "5": "05.jpg", "6": "06.HEIC", "7": "07.MP4", "8": "08.HEIC", "9": "09.jpg", "10": "10.HEIC", "11": "11.HEIC", "12": "12.jpg", "13": "13.MP4", "14": "14.HEIC", "15": "15.jpg", "16": "16.jpg", "17": "17.HEIC", "18": "18.HEIC", "19": "19.HEIC", "20": "20.jpg", "21": "21.jpg", "22": "22.jpg", "23": "23.jpg", "24": "24.jpg"};
+ function showSurprise(n){
+ const item=contents[n]||{title:'Türchen '+n,text:'Deine Überraschung wartet auf dich.'};
+ title.textContent=item.title;text.textContent=item.text;
+ let host=document.getElementById('doorMedia');
+ if(!host){host=document.createElement('div');host.id='doorMedia';text.after(host);}
+ host.replaceChildren();
+ const file=mediaFiles[n], el=document.createElement(file.endsWith('.MP4')?'video':'img');
+ el.src='./'+file;el.style.cssText='display:block;max-width:100%;max-height:45vh;margin:12px auto;object-fit:contain';
+ if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true;}
+ el.onerror=()=>{host.textContent='Datei konnte nicht geladen werden: '+file;};
+ host.appendChild(el);
+ }
  let busy=false;
  function openDoor(n){
-   if(busy)return;const date=new Date(2026,11,n);if(!preview&&today<date){alert('Dieses Türchen öffnet sich am '+n+'. Dezember 2026. Schau dann wieder vorbei!');return;}
+   if(busy)return;const date=new Date(2026,11,n);if(!preview&&new Date()<date){alert('Dieses Türchen öffnet sich am '+n+'. Dezember 2026. Schau dann wieder vorbei!');return;}
    busy=true;saveOpened(n);refresh();const b=stage.querySelector('[data-door="'+n+'"]');
    const rect=b.getBoundingClientRect();stage.style.setProperty('--portal-x',((rect.left+rect.width/2)/innerWidth*100)+'%');stage.style.setProperty('--portal-y',((rect.top+rect.height/2)/innerHeight*100)+'%');
    stage.classList.remove('portal-zoom');b.classList.add('opening');
